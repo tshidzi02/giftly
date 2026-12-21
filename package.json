@@ -1,0 +1,11 @@
+{
+  "scripts": {
+    "install:all": "cd server && npm install && cd ../client && npm install",
+    "dev": "concurrently -n server,client -c green,cyan \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
+    "build": "npm --prefix client run build",
+    "deploy:check": "node deploy.js --check",
+    "deploy:sync": "node deploy.js --sync",
+    "deploy": "node deploy.js"
+  },
+  "devDependencies": { "concurrently": "^9.0.1" }
+}

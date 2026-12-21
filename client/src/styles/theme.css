@@ -1,0 +1,180 @@
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+  --plum-900: #2a1733;
+  --plum-700: #4a2a5c;
+  --plum-500: #6d3f86;
+  --plum-100: #efe6f4;
+  --coral: #ff6b6b;
+  --coral-soft: #ffe2e0;
+  --gold: #f4b740;
+  --cream: #fbf7f2;
+  --ink: #2a1733;
+  --muted: #8a7d92;
+  --line: #e8dfee;
+  --ok: #3aa76d;
+  --shadow: 0 12px 32px -12px rgba(42, 23, 51, 0.28);
+  --radius: 18px;
+  font-family: 'Inter', system-ui, sans-serif;
+  color: var(--ink);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--cream); overflow-x: hidden; }
+
+h1, h2, h3 { font-family: 'Fraunces', serif; font-weight: 900; line-height: 1.05; margin: 0; }
+.serif { font-family: 'Fraunces', serif; }
+
+a { color: var(--plum-500); }
+
+img { max-width: 100%; height: auto; }
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  border-radius: 999px;
+  font-weight: 600;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+}
+button:active { transform: translateY(1px); }
+button:focus-visible, a:focus-visible, input:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.btn-primary {
+  background: var(--coral);
+  color: #fff;
+  padding: 13px 26px;
+  font-size: 1rem;
+  box-shadow: var(--shadow);
+}
+.btn-primary:hover { background: #ff5252; }
+.btn-ghost {
+  background: transparent;
+  color: var(--plum-700);
+  padding: 12px 22px;
+  border: 1.5px solid var(--line);
+}
+.btn-ghost:hover { background: var(--plum-100); }
+.btn-google {
+  background: #fff; color: #3c4043; padding: 12px 22px;
+  border: 1.5px solid var(--line); display: inline-flex; align-items: center; gap: 10px;
+  width: 100%; justify-content: center;
+}
+.btn-google:hover { background: #f7f7f7; }
+
+input, select, textarea {
+  font-family: inherit; font-size: 1rem; width: 100%;
+  padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 12px;
+  background: #fff; color: var(--ink);
+}
+label { font-size: 0.82rem; font-weight: 600; color: var(--plum-700); display: block; margin-bottom: 6px; }
+.field { margin-bottom: 16px; }
+
+.card {
+  background: #fff; border-radius: var(--radius); border: 1px solid var(--line);
+  box-shadow: var(--shadow); padding: 28px;
+}
+
+.container { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+.center-screen { min-height: 100vh; display: grid; place-items: center; padding: 32px 16px; }
+
+.error { color: var(--coral); font-size: 0.88rem; margin: 8px 0; }
+.muted { color: var(--muted); }
+.pill {
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px;
+  border-radius: 999px; font-size: 0.78rem; font-weight: 600;
+}
+.pill-gold { background: var(--coral-soft); color: var(--coral); }
+.pill-plum { background: var(--plum-100); color: var(--plum-700); }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
+
+/* ------------------------- Receiver workspace layout -----------------------
+ * Desktop: sidebar sits in normal flex flow next to the content, like before.
+ * Mobile (<=860px): sidebar becomes an off-canvas drawer (slides in from the
+ * left over a dimmed backdrop) opened by a hamburger button in a slim top
+ * bar, and the content area drops its large fixed padding so text has room
+ * to breathe instead of wrapping one word per line.
+ * -------------------------------------------------------------------------- */
+
+.receiver-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+.receiver-topbar {
+  display: none; /* shown only under the mobile breakpoint below */
+}
+
+.receiver-nav {
+  width: 240px;
+  flex-shrink: 0;
+  background: var(--plum-900);
+  color: #fff;
+  min-height: 100vh;
+  padding: 28px 18px;
+  display: flex;
+  flex-direction: column;
+}
+
+.receiver-backdrop {
+  display: none;
+}
+
+.receiver-main {
+  flex: 1;
+  min-width: 0;
+  padding: 36px 40px;
+}
+
+@media (max-width: 860px) {
+  .receiver-shell {
+    display: block; /* stop trying to lay the drawer out side-by-side */
+  }
+
+  .receiver-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--plum-900);
+    padding: 12px 14px;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+  }
+
+  .receiver-nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100vh;
+    z-index: 40;
+    transform: translateX(-100%);
+    transition: transform 0.22s ease;
+    box-shadow: var(--shadow);
+  }
+  .receiver-nav.open {
+    transform: translateX(0);
+  }
+
+  .receiver-backdrop.open {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.4);
+    z-index: 35;
+  }
+
+  .receiver-main {
+    padding: 18px 16px;
+  }
+
+  .container {
+    padding: 0 16px;
+  }
+}

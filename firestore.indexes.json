@@ -1,0 +1,29 @@
+{
+  "indexes": [
+    {
+      "collectionGroup": "gifts",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "receiver_uid", "order": "ASCENDING" },
+        { "fieldPath": "created_at", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "gifts",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "receiver_uid", "order": "ASCENDING" },
+        { "fieldPath": "claimed_by", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "gifters",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "receiver_uid", "order": "ASCENDING" },
+        { "fieldPath": "created_at", "order": "ASCENDING" }
+      ]
+    }
+  ],
+  "fieldOverrides": []
+}
