@@ -592,4 +592,80 @@ app.get('/api/receiver/preview', requireReceiver, async (req, res) => {
 
 app.get('/api/health', (_req, res) => res.json({ ok: true }));
 
+/* --------------------------- Recruiter demo ------------------------------ */
+// /demo?code=... on the website calls this. If the code matches the one in
+// Firestore (_config/recruiter, written by your installer), the demo host's
+// registry is reset to a sample birthday and a sign-in token is returned.
+const DEMO_UID = 'recruiter-demo';
+const DEMO_EMAIL = 'recruiter-demo@giftly.app';
+const DEMO_GIFTER_CODE = 'DMQ7XZ';
+const demoHits = new Map();
+const normCode = (s) => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+
+app.post('/api/demo-login', async (req, res) => {
+  try {
+    const ip = req.headers['x-forwarded-for'] || req.ip || 'x';
+    const now = Date.now();
+    const hits = (demoHits.get(ip) || []).filter((t) => now - t < 10 * 60_000);
+    hits.push(now);
+    demoHits.set(ip, hits);
+    if (hits.length > 10) return res.status(429).json({ error: 'Too many tries. Wait a few minutes.' });
+
+    const cfg = await db.collection('_config').doc('recruiter').get();
+    const expected = cfg.exists ? normCode(cfg.data().code) : '';
+    if (!expected || normCode(req.body?.code) !== expected) return res.status(401).json({ error: 'This demo link has expired.' });
+
+    try { await admin.auth().getUser(DEMO_UID); }
+    catch { await admin.auth().createUser({ uid: DEMO_UID, email: DEMO_EMAIL, emailVerified: true, displayName: 'Thandi (demo)' }); }
+
+    // wipe the old demo registry
+    const [oldGifts, oldGifters] = await Promise.all([
+      giftsCol().where('receiver_uid', '==', DEMO_UID).get(),
+      giftersCol().where('receiver_uid', '==', DEMO_UID).get(),
+    ]);
+    const wipe = db.batch();
+    oldGifts.docs.forEach((d) => wipe.delete(d.ref));
+    oldGifters.docs.forEach((d) => wipe.delete(d.ref));
+    await wipe.commit();
+
+    // fresh sample registry
+    const batch = db.batch();
+    batch.set(receiversCol().doc(DEMO_UID), {
+      uid: DEMO_UID, email: DEMO_EMAIL, display_name: 'Thandi', profile_image: '',
+      dob: '2002-02-14', age_turning: 25, occasion: 'birthday',
+      welcome_message: "Thank you for celebrating my 25th with me! Pick anything you like below - every gift is a little star, and together we'll make it a day to remember.",
+      created_at: FieldValue.serverTimestamp(),
+    });
+    const gifters = [
+      { name: 'Lerato', code: DEMO_GIFTER_CODE },
+      { name: 'Sipho', code: 'DMQ7XY' },
+      { name: 'Aunt Grace', code: 'DMQ7XW' },
+    ].map((g) => ({ ref: giftersCol().doc(), ...g }));
+    gifters.forEach((g) => batch.set(g.ref, {
+      receiver_uid: DEMO_UID, name: g.name, code: g.code, avatar: '', created_at: FieldValue.serverTimestamp(),
+    }));
+    const gifts = [
+      ['Wireless noise-cancelling headphones', 1899, 5],
+      ['Le Creuset-style cast iron pot', 1299, 4],
+      ['Kindle e-reader', 2199, 5],
+      ['Scented candle gift set', 349, 1],
+      ['Instax mini instant camera', 1499, 3],
+      ['Personalised leather journal', 289, 1],
+      ['Spa voucher for two', 950, 2],
+      ['Indoor plant with ceramic pot', 420, 2],
+    ];
+    gifts.forEach(([title, price, rating], i) => batch.set(giftsCol().doc(), {
+      receiver_uid: DEMO_UID, title, link: '', image: '', price, rating, priority: i,
+      claimed_by: i === 3 ? gifters[1].ref.id : null, created_at: FieldValue.serverTimestamp(),
+    }));
+    await batch.commit();
+
+    const token = await admin.auth().createCustomToken(DEMO_UID, { demo: true });
+    res.json({ token, gifterEmail: DEMO_EMAIL, gifterCode: DEMO_GIFTER_CODE });
+  } catch (e) {
+    console.error('demo-login failed', e);
+    res.status(500).json({ error: 'The demo could not start. Please try again in a minute.' });
+  }
+});
+
 export const api = onRequest(app);

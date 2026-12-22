@@ -13,6 +13,7 @@ import GiftersManage from './pages/GiftersManage.jsx';
 import ReceiverPreview from './pages/ReceiverPreview.jsx';
 import GifterWelcome from './pages/GifterWelcome.jsx';
 import GifterGifts from './pages/GifterGifts.jsx';
+import Demo, { DemoBar } from './pages/Demo.jsx';
 
 function Loading() {
   return <div className="center-screen"><div className="serif" style={{ fontSize: '1.5rem' }}>Loading…</div></div>;
@@ -25,6 +26,7 @@ function ReceiverLayout() {
   if (!receiver) return <Navigate to="/receiver/login" replace />;
   return (
     <div className="receiver-shell">
+      <DemoBar />
       <ReceiverNav />
       <main className="receiver-main">
         <Outlet />
@@ -48,6 +50,7 @@ export default function App() {
       <Route path="/receiver/login" element={<ReceiverLogin />} />
       <Route path="/receiver/register" element={<ReceiverRegister />} />
       <Route path="/gifter/login" element={<GifterLogin />} />
+      <Route path="/demo" element={<Demo />} />
 
       {/* Receiver-only (hidden) workspace */}
       <Route path="/app" element={<ReceiverLayout />}>
