@@ -407,12 +407,30 @@ Return ONLY a JSON array of 3 strings, no extra text.`;
     });
   }
 
+  // AI SAVER: at most 3 AI generations per host per day; after that the
+  // free built-in messages are shown. Answers are short (max 300 tokens).
+  const today = new Date().toISOString().slice(0, 10);
+  const used = me.welcome_ai_day === today ? Number(me.welcome_ai_count || 0) : 0;
+  if (used >= 3) {
+    const n = me.display_name || 'our host';
+    return res.json({
+      limited: true,
+      options: [
+        `Welcome, and thank you for joining ${n}'s gift registry! Your presence means the world. Let's make this ${me.occasion || 'celebration'} unforgettable.`,
+        `So glad you're here! ${n} is turning ${me.age_turning || 'another wonderful year'} and your kindness helps make it special. Thanks for being part of it.`,
+        `Thank you for joining the celebration! Pick a gift below and help make ${n}'s ${me.occasion || 'day'} bright. We're thrilled to have you.`,
+      ],
+    });
+  }
+
   try {
     const completion = await openai.chat.completions.create({
       model: 'gpt-4o-mini',
       messages: [{ role: 'user', content: prompt }],
       temperature: 0.9,
+      max_tokens: 300,
     });
+    await receiversCol().doc(req.uid).set({ welcome_ai_day: today, welcome_ai_count: used + 1 }, { merge: true });
     let text = completion.choices[0].message.content.trim();
     text = text.replace(/```json|```/g, '').trim();
     let options = JSON.parse(text);
